@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upload video</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Upload a video</h1>
+      <p class="lead">Longer videos take longer to process. Keep this tab open.</p>
+    </header>
+
+    <section class="card">
+      <form id="uploadForm">
+        <input type="file" id="video" name="video" accept="video/*" required>
+        <div class="row">
+          <button type="submit" id="submitBtn">Detect objects</button>
+          <a href="{{ url_for('index') }}">Back to home</a>
+        </div>
+      </form>
+      <div id="loading" class="row" hidden>
+        <div class="spinner"></div>
+        <span>Processing your video...</span>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <video id="videoPlayer" controls hidden></video>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('uploadForm');
+    const loading = document.getElementById('loading');
+    const player = document.getElementById('videoPlayer');
+    const errorBox = document.getElementById('error');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData();
+      data.append('video', document.getElementById('video').files[0]);
+
+      errorBox.hidden = true;
+      player.hidden = true;
+      loading.hidden = false;
+      submitBtn.disabled = true;
+
+      try {
+        const response = await fetch('/upload', { method: 'POST', body: data });
+        const result = await response.json();
+        if (result.error) {
+          errorBox.textContent = result.error;
+          errorBox.hidden = false;
+        } else {
+          player.src = result.download_url;
+          player.hidden = false;
+          player.load();
+          player.play();
+        }
+      } catch (err) {
+        errorBox.textContent = 'Something went wrong while processing the video.';
+        errorBox.hidden = false;
+      } finally {
+        loading.hidden = true;
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

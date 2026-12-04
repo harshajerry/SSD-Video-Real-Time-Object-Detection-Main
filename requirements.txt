@@ -1,0 +1,5 @@
+flask
+setuptools<81
+tensorflow>=2.12
+tensorflow-hub
+opencv-python

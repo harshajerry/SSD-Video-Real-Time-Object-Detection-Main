@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSD Video Object Detection</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SSD video object detection</h1>
+      <p class="lead">Detect and track objects in a video file or from your webcam.</p>
+    </header>
+
+    <section class="card">
+      <h2>Analyze a video file</h2>
+      <p class="lead">Upload a clip and get it back with boxes, labels and tracking IDs.</p>
+      <div class="row"><a class="button" href="{{ url_for('upload') }}">Upload a video</a></div>
+    </section>
+
+    <section class="card">
+      <h2>Live camera detection</h2>
+      <div class="row">
+        <button id="start-camera">Start camera</button>
+        <button id="stop-camera" hidden>Stop camera</button>
+      </div>
+      <img id="video-feed" alt="Live camera feed with detections" hidden>
+    </section>
+  </main>
+
+  <script>
+    const startBtn = document.getElementById('start-camera');
+    const stopBtn = document.getElementById('stop-camera');
+    const feed = document.getElementById('video-feed');
+
+    startBtn.addEventListener('click', () => {
+      feed.src = '/video_feed';
+      feed.hidden = false;
+      startBtn.hidden = true;
+      stopBtn.hidden = false;
+    });
+    stopBtn.addEventListener('click', () => {
+      feed.removeAttribute('src');
+      feed.hidden = true;
+      startBtn.hidden = false;
+      stopBtn.hidden = true;
+    });
+  </script>
+</body>
+</html>
